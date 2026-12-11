@@ -29,7 +29,7 @@ from config import Config
 from utils.helpers import parse_tg_url
 
 P = Config.CMD_PREFIX
-MAX_FORWARD = 500100 # Maximum messages to forward per batch
+MAX_FORWARD = 200  # Keep forwarding batches bounded and match the documented limit.
 
 async def _wait_with_backoff(wait_time: int) -> None:
     """
