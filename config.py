@@ -24,6 +24,21 @@ def _float_env(name: str, default: str) -> float:
     return value
 
 
+def _parse_chat_ids() -> list[int]:
+    result = []
+    for value in os.environ.get("AUTO_COPY_SOURCE_CHAT_IDS", "").split(","):
+        raw = value.strip()
+        if not raw:
+            continue
+        try:
+            result.append(int(raw))
+        except ValueError as exc:
+            raise ValueError(
+                f"Invalid AUTO_COPY_SOURCE_CHAT_IDS entry {raw!r}: expected an integer chat ID."
+            ) from exc
+    return result
+
+
 class Config:
     API_ID = _int_env("API_ID", "0")
     API_HASH = os.environ.get("API_HASH", "").strip()
@@ -38,25 +53,8 @@ class Config:
         raise ValueError("Invalid MAX_DL_SIZE_GB: it must be greater than zero.")
     MAX_DL_BYTES = int(MAX_DL_SIZE_GB * 1024 ** 3)
 
-    AUTO_COPY_SOURCE_CHAT_IDS = [
-        _int_env_value
-        for _int_env_value in (
-            _parse_chat_id(value)
-            for value in os.environ.get("AUTO_COPY_SOURCE_CHAT_IDS", "").split(",")
-            if value.strip()
-        )
-    ]
+    AUTO_COPY_SOURCE_CHAT_IDS = _parse_chat_ids()
     AUTO_COPY_DEST_CHAT_ID = _int_env("AUTO_COPY_DEST_CHAT_ID", "0")
 
     GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
     GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
-
-
-def _parse_chat_id(value: str) -> int:
-    raw = value.strip()
-    try:
-        return int(raw)
-    except ValueError as exc:
-        raise ValueError(
-            f"Invalid AUTO_COPY_SOURCE_CHAT_IDS entry {raw!r}: expected an integer chat ID."
-        ) from exc
