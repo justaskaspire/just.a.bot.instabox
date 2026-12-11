@@ -1,0 +1,10 @@
+pyrogram
+tgcrypto
+aiohttp
+python-dotenv
+aiofiles
+psutil
+gTTS
+langdetect
+yt-dlp
+gallery-dl
